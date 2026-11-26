@@ -32,7 +32,19 @@
     .motto .kicker { position: relative; }
     .jp { position: relative; margin: 18px 0 0; font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif; font-size: clamp(48px, 7vw, 84px); letter-spacing: .12em; color: #fff; text-shadow: 0 0 24px rgba(240, 170, 190, .35); }
     .romaji { position: relative; margin: 10px 0 0; font-family: "DM Serif Display", serif; font-style: italic; font-size: 30px; color: #b08f6c; }
-    .meaning { position: relative; max-width: 520px; margin: 16px auto 0; font-size: 16px; line-height: 1.6; color: #a8a8a8; }
+    .meaning { position: relative; max-width: 460px; margin: 18px auto 0; font-size: 17px; line-height: 1.7; color: #b9b9b9; }
+    .meaning-head { position: relative; margin: 18px 0 0; font-family: "DM Serif Display", serif; font-size: 24px; color: rgba(255, 255, 255, .92); }
+    .rule { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 18px auto 0; }
+    .rule i { width: 90px; height: 1px; background: linear-gradient(90deg, transparent, rgba(226, 196, 156, .55)); }
+    .rule i:last-child { transform: scaleX(-1); }
+    .mini-sakura { width: 18px; height: 18px; fill: #f4b6c8; filter: drop-shadow(0 0 5px rgba(244, 182, 200, .6)); }
+    .mini-sakura circle { fill: #e2c49c; }
+    .meaning-close { position: relative; margin: 18px 0 0; font-family: "DM Serif Display", serif; font-style: italic; font-size: 26px; color: #b08f6c; }
+    .scene { position: relative; display: block; width: 240px; margin: 30px auto 0; }
+    .scene path { fill: none; stroke: rgba(255, 255, 255, .78); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .scene .snow { fill: rgba(255, 255, 255, .85); stroke-width: 1; }
+    .scene .sun { fill: #c8343c; filter: drop-shadow(0 0 8px rgba(200, 52, 60, .6)); }
+    .scene .ground { stroke: rgba(226, 196, 156, .6); }
     .bloom { position: absolute; transform: rotate(var(--r)); animation: bloom-sway 6s ease-in-out infinite; opacity: .9; }
     .sakura { display: block; width: 100%; height: auto; fill: #f4b6c8; filter: drop-shadow(0 0 6px rgba(244, 182, 200, .55)); }
     .sakura circle { fill: #e2c49c; }
@@ -72,7 +84,23 @@
       <p class="kicker">Personal motto</p>
       <p class="jp" lang="ja">一期一会</p>
       <p class="romaji">Ichigo ichie</p>
-      <p class="meaning">“One time, one meeting”: treasure every moment, because it will never happen the same way again.</p>
+      <p class="meaning-head">“One time, one meeting.”</p>
+      <div class="rule" aria-hidden="true"><i></i><svg class="mini-sakura" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(0 12 12)"><path d="M12 12 C6.6 9.6 6.4 3.6 10.2 2.2 L12 4.2 L13.8 2.2 C17.6 3.6 17.4 9.6 12 12Z"/></g><g transform="rotate(72 12 12)"><path d="M12 12 C6.6 9.6 6.4 3.6 10.2 2.2 L12 4.2 L13.8 2.2 C17.6 3.6 17.4 9.6 12 12Z"/></g><g transform="rotate(144 12 12)"><path d="M12 12 C6.6 9.6 6.4 3.6 10.2 2.2 L12 4.2 L13.8 2.2 C17.6 3.6 17.4 9.6 12 12Z"/></g><g transform="rotate(216 12 12)"><path d="M12 12 C6.6 9.6 6.4 3.6 10.2 2.2 L12 4.2 L13.8 2.2 C17.6 3.6 17.4 9.6 12 12Z"/></g><g transform="rotate(288 12 12)"><path d="M12 12 C6.6 9.6 6.4 3.6 10.2 2.2 L12 4.2 L13.8 2.2 C17.6 3.6 17.4 9.6 12 12Z"/></g><circle cx="12" cy="12" r="1.8"/></svg><i></i></div>
+      <p class="meaning">This moment will never come again. The people you meet today, the conversations you share, the sunset you watch: none of them will exist in exactly the same way twice.</p>
+      <p class="meaning-close">That’s what makes them special.</p>
+      <svg class="scene" viewBox="0 0 220 70" aria-hidden="true">
+        <circle class="sun" cx="150" cy="20" r="11"/>
+        <path class="fuji" d="M86 62 L124 22 Q130 17 136 22 L174 62"/>
+        <path class="snow" d="M116 31 L122 35 L127 30 L132 35 L139 30 L133 24 Q130 21 127 24Z"/>
+        <path class="snow" d="M134 40 C144 44 152 48 160 50" />
+        <g class="pagoda">
+          <path d="M62 8 V16"/><path d="M50 18 H74 L69 22 H55Z"/><path d="M55 22 V27 H69 V22"/>
+          <path d="M46 29 H78 L72 33 H52Z"/><path d="M53 33 V39 H71 V33"/>
+          <path d="M42 41 H82 L75 45 H49Z"/><path d="M50 45 V62 H74 V45"/><path d="M59 62 V53 H65 V62"/>
+        </g>
+        <g class="tree"><path d="M30 62 V46"/><path d="M30 50 C24 48 20 44 22 40 C26 38 30 40 30 44 C30 40 34 38 38 40 C40 44 36 48 30 50Z"/></g>
+        <path class="ground" d="M14 62 H196"/>
+      </svg>
     </section>
 
     <div class="cta">
