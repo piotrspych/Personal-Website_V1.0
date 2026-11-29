@@ -30,7 +30,7 @@
     // Which card: hobby.html?h=1 … h=6
     const items = [
       ["Hobby", "Travelling"], ["Hobby", "Sports"], ["Hobby", "Fitness"],
-      ["Interest", "System Design"], ["Interest", "World Economics"], ["Interest", "Philosophy + Self-Development"],
+      ["Interest", "System Design"], ["Interest", "World Economics + Finance"], ["Interest", "Philosophy + Self-Development"],
     ];
     const n = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get("h"), 10) || 1, 1), items.length);
     const [kind, title] = items[n - 1];
