@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hobbies &amp; Interests — Piotr Spychalski</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500&family=Geist+Mono:wght@400&family=Poppins:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="back-button.css?v=2" />
+  <style>
+    html, body { min-height: 100%; margin: 0; color: #fff; font-family: Inter, system-ui, sans-serif; }
+    body { background: radial-gradient(60% 40% at 50% 0%, rgba(152, 120, 88, 0.22), transparent 70%), #010000; }
+    header { height: 56px; display: flex; align-items: center; padding: 0 20px; }
+    main { max-width: 900px; margin: 0 auto; padding: 10vh 24px 120px; text-align: center; }
+    .kicker { margin: 0 auto; font: 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #987858; }
+    h1 { margin: 14px 0 0; font-weight: 400; font-size: clamp(40px, 6vw, 72px); letter-spacing: -.03em; color: rgba(255, 255, 255, .92); }
+    h1 em { font-family: "DM Serif Display", serif; color: #b08f6c; }
+    p { margin: 20px auto 0; max-width: 560px; font-size: 18px; line-height: 1.7; color: #8a8a8a; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="glass-back" href="about.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
+  </header>
+  <main>
+    <p class="kicker" id="kind">Hobby 01</p>
+    <h1><em id="title">Travelling</em></h1>
+    <p>Full story coming soon.</p>
+  </main>
+  <script>
+    // Which card: hobby.html?h=1 … h=6
+    const items = [
+      ["Hobby", "Travelling"], ["Hobby", "Sports"], ["Hobby", "Fitness"],
+      ["Interest", "System Design"], ["Interest", "TBD"], ["Interest", "TBD"],
+    ];
+    const n = Math.min(Math.max(parseInt(new URLSearchParams(location.search).get("h"), 10) || 1, 1), items.length);
+    const [kind, title] = items[n - 1];
+    const num = n <= 3 ? n : n - 3;
+    document.getElementById("kind").textContent = `${kind} ${String(num).padStart(2, "0")}`;
+    document.getElementById("title").textContent = title;
+    document.title = `${title} — Piotr Spychalski`;
+  </script>
+</body>
+</html>
