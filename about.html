@@ -47,6 +47,21 @@
     #pitch .offside path { stroke: #2de0d0; stroke-width: 1; stroke-dasharray: 3 3; }
     #pitch .offside text { font: 600 6px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .1em; fill: #2de0d0; text-anchor: middle; }
     #pitch .ball { fill: #fff; stroke: #111; stroke-width: .8; }
+    /* Fitness card: Strava-style pace chart (hover / drag to scrub) */
+    .ph.pace-ph { display: block; background: transparent; }
+    #pace { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+    #pace .pace-title { font: 700 17px/1 Inter, sans-serif; fill: #fff; }
+    #pace .pace-stat { font: 600 8.5px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .06em; fill: #fff; text-anchor: end; }
+    #pace .pace-stat.dim { fill: #8a8580; font-weight: 400; }
+    #pace .pace-grid line { stroke: rgba(255, 255, 255, .12); stroke-width: .6; }
+    #pace .pace-grid text { font: 7.5px/1 Inter, sans-serif; fill: #bdbdbd; }
+    #pace .pace-elev { fill: #3a3836; }
+    #pace .pace-area { fill: #6f9fe0; opacity: .78; }
+    #pace .pace-cursor line { stroke: #fff; stroke-width: 1.4; }
+    #pace #paceDot { fill: #fff; stroke: rgba(111, 159, 224, .5); stroke-width: 3; }
+    #pace #paceTip rect { fill: #6f9fe0; }
+    #pace #paceTip text { font: 700 10px/1 Inter, sans-serif; fill: #14181f; text-anchor: middle; }
+    #pace #paceTip text.sub { font-weight: 400; font-size: 7.5px; }
     .ph { aspect-ratio: 4 / 3; display: grid; place-items: center; background: linear-gradient(145deg, #1b1b1b, #0c0c0c); border-bottom: 1px dashed rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .4); font-size: 13px; }
     .card .body { padding: 20px; }
     .card { display: flex; flex-direction: column; }
@@ -122,7 +137,20 @@
           <g id="pLinks" class="links"></g>
           <g id="pPlayers"></g>
         </svg></div><div class="body"><p class="n">02</p><h3>Sports</h3><blockquote class="card-quote"><p>“The glory is being happy. The glory is not winning here or winning there. The glory is enjoying practicing, enjoy every day, enjoying to work hard, trying to be a better player than before.”</p><cite>— Rafael Nadal</cite></blockquote></div><a class="more" href="hobby.html?h=2">View More Details<i aria-hidden="true">→</i></a></article>
-      <article class="card"><div class="ph">Photo</div><div class="body"><p class="n">03</p><h3>Fitness</h3><blockquote class="card-quote"><p>“Those times when you get up early and you work hard; those times when you stay up late and you work hard; those times when you don’t feel like working, you’re too tired, you don’t want to push yourself, but you do it anyway; that is actually the dream. That’s the dream. It’s not the destination, it’s the journey.”</p><cite>— Kobe Bryant</cite></blockquote></div><a class="more" href="hobby.html?h=3">View More Details<i aria-hidden="true">→</i></a></article>
+      <article class="card"><div class="ph pace-ph"><svg id="pace" viewBox="0 0 400 300" role="img" aria-label="Half-marathon pace chart: average 8:44 per mile, moving time 1:56:03. Drag or hover to read pace at any distance.">
+          <text class="pace-title" x="14" y="30">Pace</text>
+          <text class="pace-stat" x="386" y="22">AVG 8:44 /mi</text>
+          <text class="pace-stat dim" x="386" y="34">1:56:03 · 13.1 mi</text>
+          <g id="paceGrid" class="pace-grid"></g>
+          <path id="paceElev" class="pace-elev" />
+          <path id="paceArea" class="pace-area" />
+          <g id="paceCursor" class="pace-cursor">
+            <line id="paceLine" y1="58" y2="262" />
+            <circle id="paceDot" r="3.2" />
+            <g id="paceTip"><rect x="-38" y="-2" width="76" height="30" rx="6" /><text id="paceTipA" y="11">8:11 /mi</text><text id="paceTipB" class="sub" y="22">4.29 mi</text></g>
+          </g>
+          <rect id="paceHit" x="44" y="40" width="346" height="240" fill="transparent" />
+        </svg></div><div class="body"><p class="n">03</p><h3>Fitness</h3><blockquote class="card-quote"><p>“Those times when you get up early and you work hard; those times when you stay up late and you work hard; those times when you don’t feel like working, you’re too tired, you don’t want to push yourself, but you do it anyway; that is actually the dream. That’s the dream. It’s not the destination, it’s the journey.”</p><cite>— Kobe Bryant</cite></blockquote></div><a class="more" href="hobby.html?h=3">View More Details<i aria-hidden="true">→</i></a></article>
       <article class="card"><div class="ph">Photo</div><div class="body"><p class="n">04</p><h3>System Design</h3><p><span class="fill">[What you’re learning or exploring.]</span></p></div><a class="more" href="hobby.html?h=4">View More Details<i aria-hidden="true">→</i></a></article>
       <article class="card"><div class="ph">Photo</div><div class="body"><p class="n">05</p><h3>World Economics + Finance</h3><p><span class="fill">[What you’re learning or exploring.]</span></p></div><a class="more" href="hobby.html?h=5">View More Details<i aria-hidden="true">→</i></a></article>
       <article class="card"><div class="ph">Photo</div><div class="body"><p class="n">06</p><h3>Philosophy + Self-Development</h3><p><span class="fill">[What you’re learning or exploring.]</span></p></div><a class="more" href="hobby.html?h=6">View More Details<i aria-hidden="true">→</i></a></article>
@@ -246,6 +274,78 @@
         if (!still) requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
+    })();
+  </script>
+  <script>
+    // Fitness card: half-marathon pace chart (approximated from the Strava activity).
+    // Blue = pace (higher = faster), grey = elevation profile. Hover / drag to scrub like Strava.
+    (() => {
+      const svg = document.getElementById("pace");
+      if (!svg) return;
+      const KM = 13.1, X0 = 44, X1 = 390, Y0 = 50, Y1 = 262;
+      const P_TOP = 330, P_BOT = 630; // 5:30 .. 10:30 /mi
+      const xOf = (mi) => X0 + (mi / KM) * (X1 - X0);
+      const yOf = (sec) => Y0 + ((sec - P_TOP) / (P_BOT - P_TOP)) * (Y1 - Y0);
+      const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+      const interp = (pts, x) => {
+        for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) {
+          const [a, av] = pts[i - 1], [b, bv] = pts[i];
+          return av + (bv - av) * ((x - a) / (b - a));
+        }
+        return pts[pts.length - 1][1];
+      };
+      // shape of the run (mile, sec/mi), then GPS-style jitter from a fixed seed
+      const PACE = [[0, 545], [0.5, 555], [1, 590], [1.5, 530], [2, 575], [2.5, 545], [3, 540], [3.5, 560], [4, 492], [4.29, 491],
+        [4.6, 560], [5, 575], [5.5, 560], [6, 530], [6.5, 555], [7, 560], [7.5, 540], [8, 585], [8.5, 560], [9, 550],
+        [9.5, 560], [10, 560], [10.5, 540], [11, 480], [11.5, 505], [12, 492], [12.3, 395], [12.6, 405], [12.8, 385], [13, 425], [13.1, 450]];
+      const ELEV = [[0, .55], [.2, .95], [.4, 1], [.7, .72], [.9, .6], [1, .3], [1.5, .2], [2, .15], [2.5, .3], [3, .35], [3.5, .45],
+        [4, .5], [4.5, .3], [5, .4], [5.5, .45], [6, .5], [6.5, .3], [7, .35], [7.5, .25], [8, .3], [8.5, .42], [9, .45], [9.5, .3],
+        [10, .3], [10.5, .35], [11, .45], [11.5, .5], [12, .52], [12.5, .5], [13.1, .45]];
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+      const N = 160, data = [];
+      for (let i = 0; i <= N; i++) {
+        const mi = (i / N) * KM;
+        data.push([mi, interp(PACE, mi) + rnd() * 60]);
+      }
+      data.push([4.29, 491]); // the split shown in the screenshot: 8:11 /mi at 4.29 mi
+      data.sort((a, b) => a[0] - b[0]);
+      const area = (pts, y) => `M${xOf(0)} ${Y1}` + pts.map(([m, v]) => `L${xOf(m).toFixed(1)} ${y(v).toFixed(1)}`).join("") + `L${xOf(KM)} ${Y1}Z`;
+      document.getElementById("paceArea").setAttribute("d", area(data, yOf));
+      const elev = [];
+      for (let i = 0; i <= N; i++) { const mi = (i / N) * KM; elev.push([mi, interp(ELEV, mi) + rnd() * 0.06]); }
+      document.getElementById("paceElev").setAttribute("d", area(elev, (e) => Y1 - e * (Y1 - Y0) * 0.95));
+
+      // grid + axes
+      const grid = document.getElementById("paceGrid");
+      let g = "";
+      for (let s = 360; s <= 600; s += 30) g += `<line x1="${X0}" x2="${X1}" y1="${yOf(s)}" y2="${yOf(s)}"/><text x="${X0 - 4}" y="${yOf(s) + 2.5}" text-anchor="end">${fmt(s)}</text>`;
+      for (let m = 2; m <= 12; m += 2) g += `<line y1="${Y0 - 8}" y2="${Y1}" x1="${xOf(m)}" x2="${xOf(m)}"/><text x="${xOf(m)}" y="${Y1 + 11}" text-anchor="middle">${m} mi</text>`;
+      g += `<text x="${X0 - 4}" y="${Y1 + 2.5}" text-anchor="end">/mi</text><line x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/>`;
+      grid.innerHTML = g;
+
+      // scrubber
+      const line = document.getElementById("paceLine"), dot = document.getElementById("paceDot"), tip = document.getElementById("paceTip");
+      const tA = document.getElementById("paceTipA"), tB = document.getElementById("paceTipB");
+      const show = (mi) => {
+        const [m, s] = data.reduce((best, d) => (Math.abs(d[0] - mi) < Math.abs(best[0] - mi) ? d : best));
+        const x = xOf(m);
+        line.setAttribute("x1", x); line.setAttribute("x2", x);
+        line.setAttribute("y1", 40);
+        dot.setAttribute("cx", x); dot.setAttribute("cy", yOf(s));
+        tip.setAttribute("transform", `translate(${Math.min(X1 - 38, Math.max(X0 + 38, x))} 12)`);
+        tA.textContent = `${fmt(s)} /mi`;
+        tB.textContent = `${m.toFixed(2)} mi`;
+      };
+      const toMi = (e) => {
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        return Math.min(KM, Math.max(0, ((p.x - X0) / (X1 - X0)) * KM));
+      };
+      const hit = document.getElementById("paceHit");
+      hit.addEventListener("pointermove", (e) => show(toMi(e)));
+      hit.addEventListener("pointerdown", (e) => { hit.setPointerCapture(e.pointerId); show(toMi(e)); });
+      hit.addEventListener("pointerleave", () => show(4.29));
+      show(4.29);
     })();
   </script>
   <script type="module" src="travel-globe.js"></script>
