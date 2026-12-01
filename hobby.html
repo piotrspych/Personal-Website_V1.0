@@ -22,12 +22,17 @@
     .story { max-width: 680px; margin: 56px auto 0; text-align: left; }
     .story[hidden] { display: none; }
     .story p { max-width: none; margin: 0 0 22px; font-size: 17px; line-height: 1.8; color: #a8a29b; }
-    /* Travel photos: three stacked rows that slide sideways (alternating) as the page scrolls.
+    /* Travel photos: three stacked rows that drift sideways on a loop (middle row reversed); hover pauses.
        To add a photo, swap <div class="ph">Photo</div> for <img src="..." alt="..."> */
     .snaps { width: 100vw; margin: 64px 0 0 50%; transform: translateX(-50%); padding: 20px 0; overflow: hidden; display: grid; gap: 20px;
       -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
     .snaps[hidden] { display: none; }
-    .snap-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
+    .snap-row { display: flex; gap: 20px; padding-right: 20px; width: max-content; animation: snaps 90s linear infinite; }
+    .snap-row:nth-child(2) { animation-direction: reverse; animation-duration: 80s; }
+    .snap-row:nth-child(3) { animation-duration: 100s; }
+    .snaps:hover .snap-row { animation-play-state: paused; }
+    @keyframes snaps { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .snap-row { animation: none; } }
     .snap { position: relative; margin: 0; width: 280px; height: 160px; border-radius: 16px; overflow: hidden; flex: none; }
     .snap .ph, .snap img { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; background: linear-gradient(145deg, #1b1b1b, #0c0c0c);
       border: 1px dashed rgba(201, 169, 127, .3); border-radius: 16px; box-sizing: border-box; font: 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .3); }
@@ -180,23 +185,10 @@
       document.body.append(s);
     }
 
-    // Sync-scroll slider: rows slide in alternating directions as the section scrolls through the viewport.
-    const snaps = document.getElementById("snaps");
-    if (!snaps.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const rows = [...snaps.querySelectorAll(".snap-row")];
-      const move = () => {
-        const r = snaps.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
-        rows.forEach((row, i) => {
-          const travel = Math.max(0, row.scrollWidth - innerWidth);
-          const x = i % 2 ? -travel * (1 - p) : -travel * p;
-          row.style.transform = `translateX(${x}px)`;
-        });
-      };
-      addEventListener("scroll", () => requestAnimationFrame(move), { passive: true });
-      addEventListener("resize", move);
-      move();
-    }
+    // Photo slider: duplicate each row so the CSS loop (-50%) is seamless.
+    document.querySelectorAll("#snaps .snap-row").forEach((row) => {
+      [...row.children].forEach((c) => { const d = c.cloneNode(true); d.setAttribute("aria-hidden", "true"); row.append(d); });
+    });
   </script>
 </body>
 </html>
