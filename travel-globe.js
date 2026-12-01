@@ -97,7 +97,7 @@ fetch("globe-data.json")
     g.setAttribute("cid", new THREE.BufferAttribute(cid, 1));
     globe.add(new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true,
-      uniforms: { size: { value: 3.2 * renderer.getPixelRatio() }, hovered },
+      uniforms: { size: { value: 1.9 * renderer.getPixelRatio() }, hovered },
       vertexShader: `uniform float size; uniform float hovered; attribute float cid; varying float vHot;
         void main(){ vHot = abs(cid - hovered) < 0.5 ? 1.0 : 0.0; vec4 mv = modelViewMatrix * vec4(position,1.0);
           gl_PointSize = size * (3.0 / -mv.z) * (1.0 + vHot * 0.35); gl_Position = projectionMatrix * mv; }`,
@@ -142,7 +142,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
   let best = -1;
   if (hit) {
     const p = globe.worldToLocal(hit.point.clone()).normalize();
-    let bestDot = Math.cos(THREE.MathUtils.degToRad(1.4));
+    let bestDot = Math.cos(THREE.MathUtils.degToRad(1.0));
     for (let i = 0; i < dotCountry.length; i++) {
       const d = p.x * dotDirs[i * 3] + p.y * dotDirs[i * 3 + 1] + p.z * dotDirs[i * 3 + 2];
       if (d > bestDot) { bestDot = d; best = dotCountry[i]; }
