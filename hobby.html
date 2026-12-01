@@ -19,6 +19,10 @@
     /* Travel globe (Travelling page only) */
     .travel { display: flex; align-items: center; justify-content: center; gap: 32px; width: min(1240px, 100vw - 48px); margin: 40px 0 0 50%; transform: translateX(-50%); }
     .travel[hidden] { display: none; }
+    .story { max-width: 680px; margin: 56px auto 0; text-align: left; }
+    .story[hidden] { display: none; }
+    .story p { max-width: none; margin: 0 0 22px; font-size: 17px; line-height: 1.8; color: #a8a29b; }
+    .story p:first-child::first-letter { float: left; margin: 6px 10px 0 0; font: 58px/.8 "DM Serif Display", serif; color: #b08f6c; }
     #globe { position: relative; flex: 1 1 auto; min-width: 0; height: min(640px, 80vw); cursor: grab; }
     .cities { flex: 0 0 280px; border-collapse: collapse; font: 11.5px/1.2 Inter, sans-serif; color: #d6d2cc; text-align: left; }
     .cities caption { caption-side: top; text-align: left; padding-bottom: 10px; font: 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #c9a97f; }
@@ -89,7 +93,13 @@
       </table>
     </div>
     <p class="globe-hint" id="globeHint" hidden>Drag to spin · hover a country</p>
-    <p>Full story coming soon.</p>
+    <p id="soon">Full story coming soon.</p>
+    <div class="story" id="story" hidden>
+      <p>There's a kind of knowledge you can't get from books. You have to go out and gather it in person. My own education in this started close to home. On a single streetcar ride in Toronto you can hear half a dozen languages, a quiet sign of how diverse the city is, while in Montreal and Quebec City the French language isn't a novelty but the foundation of a proud and carefully protected identity. The further I travelled, the sharper the contrasts became: the calm of Kyoto's temples, the restless energy of Tokyo, Osaka's love of good food, the busy night markets of Taipei, and the dense, vertical rush of Hong Kong. In Warsaw, Krakow and Rzeszow, I encountered a Polish heritage sustained across generations through cuisine, faith and custom, and found in it a reflection of my own origins. Each of these places affirmed a simple but profound truth: that there is no single correct way to live, only the many ways in which people have chosen to make meaning of their lives.</p>
+      <p>Nature teaches something different, mostly humility. Standing beneath the Rockies in Canmore, you feel how small you really are. The cold Atlantic crashing into Halifax and the softer Pacific light over Victoria show that one country can hold many different worlds. Lake Como, with its mountains dropping straight into the water; the bright coastline of Nice and Monaco; Malta's weathered limestone cliffs; and the sunny shores of Santa Barbara and San Diego all show how much geography shapes the way people live, from what they eat to how they build and how they spend their days. Seeing these landscapes firsthand makes it clear that the environment isn't an abstract idea, and that an individual's environment has a profound impact in how they experience life on a daily basis.</p>
+      <p>Architecture brings history to life. Standing inside the Colosseum in Rome, you're in a place that has seen almost two thousand years of human spectacle and ambition. Gaudí's Barcelona reveals what becomes possible when imagination is permitted to overrule convention, while the Duomo in Milan stands as an enduring monument to centuries of devotion and craftsmanship. In Berlin, the surviving fragments of the Wall serve as a sober reminder of a divided past, and in Warsaw, the meticulous reconstruction of an Old Town reduced to ruins in the Second World War stands as an act of collective resolve. Budapest's Parliament, glows over the Danube, like it's daring you to forget what the city survived. The tiled facades of Lisbon, the canal houses of Amsterdam and the grand boulevards of Paris each tell the story of what their people valued, and experienced in different centuries.</p>
+      <p>And then there's New York City, which doesn't care about your feelings and never pretended to. It's the cathedral of capitalism, a place built on ambition and hustle is part of its DNA. In the end, this is the true value of travel. One does not travel merely to accumulate destinations, but to be humbled, challenged and transformed, and to return home with fewer certainties and a far deeper curiosity about the extraordinary and diverse world we share.</p>
+    </div>
   </main>
   <script>
     // Which card: hobby.html?h=1 … h=6
@@ -105,6 +115,8 @@
     document.title = `${title} — Piotr Spychalski`;
     if (n === 1) {
       document.getElementById("travel").hidden = false;
+      document.getElementById("story").hidden = false;
+      document.getElementById("soon").hidden = true;
       document.getElementById("globeHint").hidden = false;
       const s = document.createElement("script");
       s.type = "module";
