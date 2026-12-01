@@ -6,21 +6,50 @@
   <title>Resume — Piotr Spychalski</title>
   <style>
     html, body { height: 100%; margin: 0; background: #0d0d0d; color: #fff; font-family: Inter, system-ui, sans-serif; }
-    header { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+    body { display: flex; flex-direction: column; }
+    header { height: 56px; flex: none; display: flex; align-items: center; padding: 0 20px; }
     a { color: #b08f6c; text-decoration: none; }
-    .back { height: 36px; padding: 0 16px; border-radius: 999px; display: grid; place-items: center; }
-    .back { border: 1px solid #987858; color: #fff; }
-    .back:hover { background: rgba(152, 120, 88, 0.2); }
-    iframe { display: block; width: 100%; height: calc(100% - 56px); border: 0; background: #fff; }
+    /* two résumés side by side: 1-page left, 2-page right */
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 20px 20px; }
+    .pane { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pane-head h2 { margin: 0; font: 500 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #c9a97f; }
+    .pane-head h2 span { color: #8a8580; }
+    iframe, .placeholder { flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 12px; }
+    iframe { background: #fff; }
+    .placeholder { display: grid; place-content: center; gap: 10px; text-align: center; box-sizing: border-box;
+      border: 1px dashed rgba(201, 169, 127, .4); background: linear-gradient(145deg, #1b1b1b, #0c0c0c); color: #8a8580; font-size: 15px; }
+    .placeholder strong { font: 400 28px/1.1 "DM Serif Display", serif; font-style: italic; color: #b08f6c; }
+    .glass-back.gold[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+    @media (max-width: 900px) {
+      body { height: auto; }
+      main { grid-template-columns: 1fr; }
+      iframe, .placeholder { flex: none; height: 80vh; }
+    }
   </style>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&family=Geist+Mono:wght@500&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="back-button.css?v=2" />
 </head>
 <body>
   <header>
     <a class="glass-back" href="index.html?home=1" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</a>
-    <a class="glass-back gold" href="Piotr_Spychalski_Resume.pdf" download="Piotr_Spychalski_Resume.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"/></svg>Download PDF</a>
   </header>
-  <iframe src="Piotr_Spychalski_Resume.pdf" title="Piotr Spychalski resume"></iframe>
+  <main>
+    <section class="pane">
+      <div class="pane-head">
+        <h2>Résumé <span>· 1 page</span></h2>
+        <a class="glass-back gold" href="Piotr_Spychalski_Resume.pdf" download="Piotr_Spychalski_Resume.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"/></svg>Download PDF</a>
+      </div>
+      <iframe src="Piotr_Spychalski_Resume.pdf#navpanes=0&view=FitH" title="Piotr Spychalski one-page resume"></iframe>
+    </section>
+    <section class="pane">
+      <div class="pane-head">
+        <h2>Résumé <span>· 2 pages</span></h2>
+        <!-- swap href + remove aria-disabled once the 2-page PDF exists -->
+        <a class="glass-back gold" href="#" aria-disabled="true" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14"/></svg>Download PDF</a>
+      </div>
+      <div class="placeholder"><strong>2-Page Résumé</strong>Detailed version coming soon.</div>
+    </section>
+  </main>
 </body>
 </html>
