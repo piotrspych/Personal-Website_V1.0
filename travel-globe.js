@@ -142,6 +142,7 @@ fetch("globe-data.json")
 
 // Hover: ray-cast to the globe, then find the nearest land dot and use its country.
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let ptr = null; // pointer in canvas px, for city-label hover
 const core = coreMesh;
 renderer.domElement.addEventListener("pointermove", (e) => {
   if (!dotDirs) return;
@@ -162,11 +163,13 @@ renderer.domElement.addEventListener("pointermove", (e) => {
   tip.textContent = best >= 0 ? names[best] : "";
   tip.style.opacity = best >= 0 ? "1" : "0";
   tip.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+  ptr = [e.clientX - r.left, e.clientY - r.top];
   controls.autoRotate = !reduceMotion && best < 0; // pause the spin while reading a country
 });
 renderer.domElement.addEventListener("pointerleave", () => {
   hovered.value = -1;
   tip.style.opacity = "0";
+  ptr = null;
   controls.autoRotate = !reduceMotion;
 });
 
@@ -175,10 +178,10 @@ const gold = new THREE.Color(0xe2a35c);
 const labels = [];
 for (const [name, [lat, lon]] of Object.entries(CITIES)) {
   const p = toVec(lat, lon, R * 1.004);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 12), new THREE.MeshBasicMaterial({ color: gold }));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 10), new THREE.MeshBasicMaterial({ color: gold }));
   dot.position.copy(p);
   globe.add(dot);
-  const halo = new THREE.Mesh(new THREE.RingGeometry(0.015, 0.02, 24), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.0095, 0.0125, 24), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
   halo.position.copy(p);
   halo.lookAt(p.clone().multiplyScalar(2));
   globe.add(halo);
@@ -239,26 +242,19 @@ renderer.setAnimationLoop((now) => {
   arcs.forEach((m, i) => (m.uniforms.head.value = (s + i * 0.37) % 1.4));
   const w = host.clientWidth, h = host.clientHeight;
   camDir.copy(camera.position).normalize();
-  const placed = [];
+  // only the city dot under the pointer gets its name shown
+  let hit = null, hitD = 10;
   for (const L of labels) {
     tmp.copy(L.p).applyMatrix4(globe.matrixWorld);
     const facing = tmp.clone().normalize().dot(camDir);
     tmp.project(camera);
-    const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
-    // far side: hide. Crowded: nudge the label up/down until it no longer overlaps one already placed.
-    const show = facing > 0.15;
-    let dy = 0;
-    if (show) {
-      const lw = (L.w ||= L.el.offsetWidth || 60);
-      const hit = (d) => placed.some((q) => x < q[0] + q[2] && q[0] < x + lw && Math.abs(q[1] - (y + d)) < 11);
-      for (let k = 1; hit(dy) && k < 12; k++) dy = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 11;
-      placed.push([x, y + dy, lw]);
-    }
-    L.el.style.transform = `translate(${x}px, ${y + dy}px)`;
-    // leader line from a nudged label back to its dot
-    L.el.style.setProperty("--t", Math.min(5, 14 - dy) + "px");
-    L.el.style.setProperty("--h", (dy ? Math.abs(9 - dy) : 0) + "px");
-    L.el.style.opacity = show ? "1" : "0";
+    L.x = (tmp.x * 0.5 + 0.5) * w; L.y = (-tmp.y * 0.5 + 0.5) * h;
+    const d = ptr && facing > 0.05 ? Math.hypot(L.x - ptr[0], L.y - ptr[1]) : Infinity;
+    if (d < hitD) (hit = L), (hitD = d);
+  }
+  for (const L of labels) {
+    L.el.style.transform = `translate(${L.x}px, ${L.y}px)`;
+    L.el.style.opacity = L === hit ? "1" : "0";
     L.halo.scale.setScalar(1 + 0.35 * Math.sin(now / 400));
   }
   renderer.render(scene, camera);

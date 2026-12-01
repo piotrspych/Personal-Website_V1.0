@@ -21,10 +21,8 @@
     #globe:active { cursor: grabbing; }
     #globe[hidden] { display: none; }
     #globe canvas { display: block; width: 100%; height: 100%; }
-    .globe-label { position: absolute; left: 0; top: 0; margin: -14px 0 0 5px; padding: 1.5px 3px; border-radius: 2px; background: rgba(10, 8, 6, .7);
+    .globe-label { position: absolute; left: 0; top: 0; margin: -16px 0 0 6px; padding: 1.5px 3px; border-radius: 2px; background: rgba(10, 8, 6, .7);
       font: 7px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .06em; color: #fff; pointer-events: none; white-space: nowrap; transition: opacity .3s; }
-    .globe-label::after { content: ""; position: absolute; left: -5px; top: var(--t, 0); width: 1px; height: var(--h, 0); background: rgba(201, 169, 127, .7); }
-    .globe-label::before { content: ""; position: absolute; left: -5px; top: 5px; width: 5px; height: 1px; background: rgba(201, 169, 127, .7); opacity: min(1, var(--h, 0)); }
     .globe-tip { position: absolute; left: 0; top: 0; margin: 14px 0 0 14px; padding: 4px 8px; border-radius: 4px; background: rgba(200, 40, 50, .9);
       font: 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #fff; pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; }
     .globe-hint { margin-top: 6px !important; font-size: 13px !important; color: #6f6f6f !important; }
