@@ -22,6 +22,18 @@
     .story { max-width: 680px; margin: 56px auto 0; text-align: left; }
     .story[hidden] { display: none; }
     .story p { max-width: none; margin: 0 0 22px; font-size: 17px; line-height: 1.8; color: #a8a29b; }
+    /* Travel photos: three stacked rows that slide sideways (alternating) as the page scrolls.
+       To add a photo, swap <div class="ph">Photo</div> for <img src="..." alt="..."> */
+    .snaps { width: 100vw; margin: 64px 0 0 50%; transform: translateX(-50%); padding: 20px 0; overflow: hidden; display: grid; gap: 20px;
+      -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .snaps[hidden] { display: none; }
+    .snap-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
+    .snap { position: relative; margin: 0; width: 280px; height: 160px; border-radius: 16px; overflow: hidden; flex: none; }
+    .snap .ph, .snap img { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; background: linear-gradient(145deg, #1b1b1b, #0c0c0c);
+      border: 1px dashed rgba(201, 169, 127, .3); border-radius: 16px; box-sizing: border-box; font: 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .3); }
+    .snap img { border: 0; }
+    .snap figcaption { position: absolute; left: 12px; bottom: 10px; padding: 3px 7px; border-radius: 4px; background: rgba(10, 8, 6, .7);
+      font: 10px/1.2 "Geist Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #c9a97f; }
     .story .city { color: #c9a97f; font-weight: 600; }
     .story p:first-child::first-letter { float: left; margin: 6px 10px 0 0; font: 58px/.8 "DM Serif Display", serif; color: #b08f6c; }
     #globe { position: relative; flex: 1 1 auto; min-width: 0; height: min(640px, 80vw); cursor: grab; }
@@ -101,6 +113,48 @@
       <p>Architecture brings history to life. Standing inside the Colosseum in <strong class="city">Rome</strong>, you're in a place that has seen almost two thousand years of human spectacle and ambition. Gaudí's <strong class="city">Barcelona</strong> reveals what becomes possible when imagination is permitted to overrule convention, while the Duomo in <strong class="city">Milan</strong> stands as an enduring monument to centuries of devotion and craftsmanship. In <strong class="city">Berlin</strong>, the surviving fragments of the Wall serve as a sober reminder of a divided past, and in <strong class="city">Warsaw</strong>, the meticulous reconstruction of an Old Town reduced to ruins in the Second World War stands as an act of collective resolve. <strong class="city">Budapest</strong>'s Parliament, glows over the Danube, like it's daring you to forget what the city survived. The tiled facades of <strong class="city">Lisbon</strong>, the canal houses of <strong class="city">Amsterdam</strong> and the grand boulevards of <strong class="city">Paris</strong> each tell the story of what their people valued, and experienced in different centuries.</p>
       <p>And then there's <strong class="city">New York City</strong>, which doesn't care about your feelings and never pretended to. It's the cathedral of capitalism, a place built on ambition and hustle is part of its DNA. In the end, this is the true value of travel. One does not travel merely to accumulate destinations, but to be humbled, challenged and transformed, and to return home with fewer certainties and a far deeper curiosity about the extraordinary and diverse world we share.</p>
     </div>
+    <section class="snaps" id="snaps" hidden aria-label="Travel photos">
+      <div class="snap-row">
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Toronto</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Halifax</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Montreal</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Ottawa</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Quebec City</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Victoria</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Canmore</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Los Angeles</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Santa Barbara</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>San Diego</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>San Francisco</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>New York City</figcaption></figure>
+      </div>
+      <div class="snap-row">
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Newark</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Lisbon</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Barcelona</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Malta</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Milan</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Como</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Rome</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Budapest</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Berlin</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Frankfurt</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Warsaw</figcaption></figure>
+      </div>
+      <div class="snap-row">
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Krakow</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Rzeszow</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Amsterdam</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Paris</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Nice</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Monaco</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Taipei</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Osaka</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Kyoto</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Tokyo</figcaption></figure>
+          <figure class="snap"><div class="ph">Photo</div><figcaption>Hong Kong</figcaption></figure>
+      </div>
+    </section>
   </main>
   <script>
     // Which card: hobby.html?h=1 … h=6
@@ -117,12 +171,31 @@
     if (n === 1) {
       document.getElementById("travel").hidden = false;
       document.getElementById("story").hidden = false;
+      document.getElementById("snaps").hidden = false;
       document.getElementById("soon").hidden = true;
       document.getElementById("globeHint").hidden = false;
       const s = document.createElement("script");
       s.type = "module";
       s.src = "travel-globe.js";
       document.body.append(s);
+    }
+
+    // Sync-scroll slider: rows slide in alternating directions as the section scrolls through the viewport.
+    const snaps = document.getElementById("snaps");
+    if (!snaps.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const rows = [...snaps.querySelectorAll(".snap-row")];
+      const move = () => {
+        const r = snaps.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+        rows.forEach((row, i) => {
+          const travel = Math.max(0, row.scrollWidth - innerWidth);
+          const x = i % 2 ? -travel * (1 - p) : -travel * p;
+          row.style.transform = `translateX(${x}px)`;
+        });
+      };
+      addEventListener("scroll", () => requestAnimationFrame(move), { passive: true });
+      addEventListener("resize", move);
+      move();
     }
   </script>
 </body>
