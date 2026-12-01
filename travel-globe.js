@@ -245,11 +245,19 @@ renderer.setAnimationLoop((now) => {
     const facing = tmp.clone().normalize().dot(camDir);
     tmp.project(camera);
     const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
-    // hide labels on the far side, and any that would overlap one already shown
-    const clash = placed.some((q) => Math.abs(q[0] - x) < 70 && Math.abs(q[1] - y) < 16);
-    const show = facing > 0.15 && !clash;
-    if (show) placed.push([x, y]);
-    L.el.style.transform = `translate(${x}px, ${y}px)`;
+    // far side: hide. Crowded: nudge the label up/down until it no longer overlaps one already placed.
+    const show = facing > 0.15;
+    let dy = 0;
+    if (show) {
+      const lw = (L.w ||= L.el.offsetWidth || 60);
+      const hit = (d) => placed.some((q) => x < q[0] + q[2] && q[0] < x + lw && Math.abs(q[1] - (y + d)) < 11);
+      for (let k = 1; hit(dy) && k < 12; k++) dy = (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 11;
+      placed.push([x, y + dy, lw]);
+    }
+    L.el.style.transform = `translate(${x}px, ${y + dy}px)`;
+    // leader line from a nudged label back to its dot
+    L.el.style.setProperty("--t", Math.min(5, 14 - dy) + "px");
+    L.el.style.setProperty("--h", (dy ? Math.abs(9 - dy) : 0) + "px");
     L.el.style.opacity = show ? "1" : "0";
     L.halo.scale.setScalar(1 + 0.35 * Math.sin(now / 400));
   }
