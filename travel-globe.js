@@ -20,6 +20,7 @@ const ORDER = Object.keys(CITIES);
 const ROUTES = ORDER.slice(1).map((c, i) => [ORDER[i], c]);
 
 const host = document.getElementById("globe");
+const mini = host.hasAttribute("data-mini"); // small, non-interactive card version
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -35,7 +36,8 @@ controls.enablePan = false;
 controls.enableDamping = true;
 controls.rotateSpeed = 0.5;
 controls.autoRotate = !reduceMotion;
-controls.autoRotateSpeed = 0.35;
+controls.autoRotateSpeed = mini ? 1.2 : 0.35;
+controls.enabled = !mini;
 
 const R = 1;
 const toVec = (lat, lon, r = R) => {
@@ -145,7 +147,7 @@ const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 let ptr = null; // pointer in canvas px, for city-label hover
 const core = coreMesh;
 renderer.domElement.addEventListener("pointermove", (e) => {
-  if (!dotDirs) return;
+  if (!dotDirs || mini) return;
   const r = renderer.domElement.getBoundingClientRect();
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
