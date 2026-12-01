@@ -38,7 +38,8 @@ const globe = new THREE.Group();
 scene.add(globe);
 
 // Dark core (also hides dots on the far side).
-globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * 0.995, 64, 64), new THREE.MeshBasicMaterial({ color: 0x050608 })));
+const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(R * 0.995, 64, 64), new THREE.MeshBasicMaterial({ color: 0x050608 }));
+globe.add(coreMesh);
 
 // Atmosphere: fresnel rim, gold on top fading to blue underneath.
 const atmo = new THREE.Mesh(
@@ -72,26 +73,92 @@ scene.add(atmo);
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.55 })));
 }
 
-// Land dots.
-fetch("globe-dots.json")
+// Land dots + country borders. Hovering a country turns its dots and outline red.
+const hovered = { value: -1 };
+const tip = document.createElement("span");
+tip.className = "globe-tip";
+host.appendChild(tip);
+let dotDirs = null, dotCountry = null, names = [];
+fetch("globe-data.json")
   .then((r) => r.json())
-  .then((flat) => {
-    const n = flat.length / 2, pos = new Float32Array(n * 3);
+  .then((data) => {
+    names = data.names;
+    const n = data.dots.length / 2, pos = new Float32Array(n * 3), cid = new Float32Array(n);
+    dotDirs = new Float32Array(n * 3);
+    dotCountry = data.dotCountry;
     for (let i = 0; i < n; i++) {
-      const v = toVec(flat[i * 2], flat[i * 2 + 1], R * 1.002);
+      const v = toVec(data.dots[i * 2], data.dots[i * 2 + 1], R * 1.002);
       pos.set([v.x, v.y, v.z], i * 3);
+      dotDirs.set([v.x / R, v.y / R, v.z / R], i * 3);
+      cid[i] = data.dotCountry[i];
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("cid", new THREE.BufferAttribute(cid, 1));
     globe.add(new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true,
-      uniforms: { size: { value: 3.2 * renderer.getPixelRatio() } },
-      vertexShader: `uniform float size; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
-        gl_PointSize = size * (3.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `void main(){ vec2 c = gl_PointCoord - 0.5; if (dot(c,c) > 0.25) discard;
-        gl_FragColor = vec4(0.92, 0.93, 0.96, 0.85); }`,
+      uniforms: { size: { value: 3.2 * renderer.getPixelRatio() }, hovered },
+      vertexShader: `uniform float size; uniform float hovered; attribute float cid; varying float vHot;
+        void main(){ vHot = abs(cid - hovered) < 0.5 ? 1.0 : 0.0; vec4 mv = modelViewMatrix * vec4(position,1.0);
+          gl_PointSize = size * (3.0 / -mv.z) * (1.0 + vHot * 0.35); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying float vHot; void main(){ vec2 c = gl_PointCoord - 0.5; if (dot(c,c) > 0.25) discard;
+          gl_FragColor = mix(vec4(0.92, 0.93, 0.96, 0.85), vec4(0.95, 0.18, 0.22, 1.0), vHot); }`,
+    })));
+
+    // Borders: one line-segment buffer; each vertex knows its country.
+    const bp = [], bc = [];
+    data.borders.forEach((lines, c) => {
+      for (const flat of lines) {
+        for (let i = 0; i + 3 < flat.length; i += 2) {
+          if (Math.abs(flat[i + 1] - flat[i + 3]) > 90) continue; // skip the ±180° wrap
+          const a = toVec(flat[i], flat[i + 1], R * 1.003), b = toVec(flat[i + 2], flat[i + 3], R * 1.003);
+          bp.push(a.x, a.y, a.z, b.x, b.y, b.z);
+          bc.push(c, c);
+        }
+      }
+    });
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(bp), 3));
+    bg.setAttribute("cid", new THREE.BufferAttribute(new Float32Array(bc), 1));
+    globe.add(new THREE.LineSegments(bg, new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { hovered },
+      vertexShader: `uniform float hovered; attribute float cid; varying float vHot;
+        void main(){ vHot = abs(cid - hovered) < 0.5 ? 1.0 : 0.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `varying float vHot; void main(){ gl_FragColor = mix(vec4(0.85, 0.87, 0.92, 0.28), vec4(1.0, 0.25, 0.28, 1.0), vHot); }`,
     })));
   });
+
+// Hover: ray-cast to the globe, then find the nearest land dot and use its country.
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const core = coreMesh;
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (!dotDirs) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObject(core)[0];
+  let best = -1;
+  if (hit) {
+    const p = globe.worldToLocal(hit.point.clone()).normalize();
+    let bestDot = Math.cos(THREE.MathUtils.degToRad(1.4));
+    for (let i = 0; i < dotCountry.length; i++) {
+      const d = p.x * dotDirs[i * 3] + p.y * dotDirs[i * 3 + 1] + p.z * dotDirs[i * 3 + 2];
+      if (d > bestDot) { bestDot = d; best = dotCountry[i]; }
+    }
+  }
+  hovered.value = best;
+  tip.textContent = best >= 0 ? names[best] : "";
+  tip.style.opacity = best >= 0 ? "1" : "0";
+  tip.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+  controls.autoRotate = !reduceMotion && best < 0; // pause the spin while reading a country
+});
+renderer.domElement.addEventListener("pointerleave", () => {
+  hovered.value = -1;
+  tip.style.opacity = "0";
+  controls.autoRotate = !reduceMotion;
+});
 
 // City markers + labels.
 const gold = new THREE.Color(0xe2a35c);

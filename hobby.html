@@ -23,6 +23,8 @@
     #globe canvas { display: block; width: 100%; height: 100%; }
     .globe-label { position: absolute; left: 0; top: 0; margin: -26px 0 0 8px; padding: 3px 6px; border-radius: 4px; background: rgba(10, 8, 6, .75);
       font: 10px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .1em; color: #fff; pointer-events: none; white-space: nowrap; transition: opacity .3s; }
+    .globe-tip { position: absolute; left: 0; top: 0; margin: 14px 0 0 14px; padding: 4px 8px; border-radius: 4px; background: rgba(200, 40, 50, .9);
+      font: 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #fff; pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; }
     .globe-hint { margin-top: 6px !important; font-size: 13px !important; color: #6f6f6f !important; }
   </style>
 </head>
@@ -34,7 +36,7 @@
     <p class="kicker" id="kind">Hobby 01</p>
     <h1><em id="title">Travelling</em></h1>
     <div id="globe" hidden aria-label="3D globe showing cities visited and the flights between them"></div>
-    <p class="globe-hint" id="globeHint" hidden>Drag to spin the globe</p>
+    <p class="globe-hint" id="globeHint" hidden>Drag to spin · hover a country</p>
     <p>Full story coming soon.</p>
   </main>
   <script>
