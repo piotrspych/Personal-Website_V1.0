@@ -4,10 +4,20 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const CITIES = {
-  Toronto: [43.65, -79.38],
-  Warsaw: [52.23, 21.01],
+  "Toronto": [43.65, -79.38], "Halifax": [44.65, -63.57], "Montreal": [45.5, -73.57], "Ottawa": [45.42, -75.7],
+  "Quebec City": [46.81, -71.21], "Victoria": [48.43, -123.37], "Canmore": [51.09, -115.36],
+  "Los Angeles": [34.05, -118.24], "Santa Barbara": [34.42, -119.7], "San Diego": [32.72, -117.16],
+  "San Francisco": [37.77, -122.42], "New York City": [40.71, -74.01], "Newark": [40.74, -74.17],
+  "Lisbon": [38.72, -9.14], "Barcelona": [41.39, 2.17], "Malta": [35.9, 14.51], "Milan": [45.46, 9.19],
+  "Como": [45.81, 9.09], "Rome": [41.9, 12.5], "Budapest": [47.5, 19.04], "Berlin": [52.52, 13.4],
+  "Frankfurt": [50.11, 8.68], "Warsaw": [52.23, 21.01], "Krakow": [50.06, 19.94], "Rzeszow": [50.04, 22.0],
+  "Amsterdam": [52.37, 4.9], "Paris": [48.86, 2.35], "Nice": [43.7, 7.27], "Monaco": [43.74, 7.42],
+  "Taipei": [25.03, 121.57], "Osaka": [34.69, 135.5], "Kyoto": [35.01, 135.77], "Tokyo": [35.68, 139.69],
+  "Hong Kong": [22.32, 114.17],
 };
-const ROUTES = [["Toronto", "Warsaw"]];
+// Connected in the order travelled/listed.
+const ORDER = Object.keys(CITIES);
+const ROUTES = ORDER.slice(1).map((c, i) => [ORDER[i], c]);
 
 const host = document.getElementById("globe");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,10 +175,10 @@ const gold = new THREE.Color(0xe2a35c);
 const labels = [];
 for (const [name, [lat, lon]] of Object.entries(CITIES)) {
   const p = toVec(lat, lon, R * 1.004);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 16), new THREE.MeshBasicMaterial({ color: gold }));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 12), new THREE.MeshBasicMaterial({ color: gold }));
   dot.position.copy(p);
   globe.add(dot);
-  const halo = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.03, 32), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.015, 0.02, 24), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
   halo.position.copy(p);
   halo.lookAt(p.clone().multiplyScalar(2));
   globe.add(halo);
@@ -183,8 +193,8 @@ for (const [name, [lat, lon]] of Object.entries(CITIES)) {
 const arcs = [];
 for (const [a, b] of ROUTES) {
   const va = toVec(...CITIES[a]), vb = toVec(...CITIES[b]);
-  const lift = 0.08 + va.angleTo(vb) * 0.16;
-  const N = 120, pos = new Float32Array(N * 3), t = new Float32Array(N);
+  const lift = 0.015 + va.angleTo(vb) * 0.22;
+  const N = Math.max(24, Math.round(va.angleTo(vb) * 120)), pos = new Float32Array(N * 3), t = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     const s = i / (N - 1);
     const v = new THREE.Vector3().copy(va).lerp(vb, s).normalize().multiplyScalar(R * (1 + Math.sin(Math.PI * s) * lift));
@@ -226,15 +236,21 @@ let start = performance.now();
 renderer.setAnimationLoop((now) => {
   controls.update();
   const s = ((now - start) / 2600) % 1.4;
-  arcs.forEach((m) => (m.uniforms.head.value = s));
+  arcs.forEach((m, i) => (m.uniforms.head.value = (s + i * 0.37) % 1.4));
   const w = host.clientWidth, h = host.clientHeight;
   camDir.copy(camera.position).normalize();
+  const placed = [];
   for (const L of labels) {
     tmp.copy(L.p).applyMatrix4(globe.matrixWorld);
     const facing = tmp.clone().normalize().dot(camDir);
     tmp.project(camera);
-    L.el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * w}px, ${(-tmp.y * 0.5 + 0.5) * h}px)`;
-    L.el.style.opacity = facing > 0.15 ? "1" : "0";
+    const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
+    // hide labels on the far side, and any that would overlap one already shown
+    const clash = placed.some((q) => Math.abs(q[0] - x) < 70 && Math.abs(q[1] - y) < 16);
+    const show = facing > 0.15 && !clash;
+    if (show) placed.push([x, y]);
+    L.el.style.transform = `translate(${x}px, ${y}px)`;
+    L.el.style.opacity = show ? "1" : "0";
     L.halo.scale.setScalar(1 + 0.35 * Math.sin(now / 400));
   }
   renderer.render(scene, camera);
